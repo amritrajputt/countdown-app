@@ -1,11 +1,18 @@
-import { Text, View, StyleSheet, TextInput, Pressable } from "react-native";
+import { Text, View, StyleSheet, TextInput, Pressable,Platform } from "react-native";
 import { useState } from "react";
 import DateTimePicker from "@react-native-community/datetimepicker";
 
 export default function Index() {
-  const [date, setData] = useState(new Date());
+  const [date, setDate] = useState(new Date());
   const [time, setTime] = useState<number>(0);
   const [showPicker, setShowPicker] = useState(false);
+
+   const onChange = (event: any, selectedDate?: Date) => {
+    setShowPicker(Platform.OS === "ios"); // keep open on iOS, close on Android
+    if (selectedDate) {
+      setDate(selectedDate);
+    }
+  };
 
   setInterval(() => {
 
@@ -13,10 +20,12 @@ export default function Index() {
 
   const handleAdd = () => {
     setShowPicker(true);
-    // setMinutes(date.getMinutes());
-    alert(date.toLocaleString());
+    LocalStorage.setItem("date", date.toISOString());
 
   }
+
+ 
+
 
   return (
     <View style={styles.container}>
@@ -24,12 +33,19 @@ export default function Index() {
       <View style={{ width: 200, height: 200 }} >
         <Text style={{ fontSize: 30, fontWeight: "bold", color: "black", justifyContent: "center", alignItems: "center" }}>
           { }</Text>
-        <TextInput style={styles.input} placeholder="Enter Date" />
-        <Pressable style={styles.button} onPress={handleAdd}>
-  <Text >Add</Text>
-</Pressable>
+         {showPicker && (
+        <DateTimePicker
+          value={date}
+          mode="date"
+          display="default"
+          onChange={onChange}
+        />
+      )}
+        <Pressable style={styles.button}  onPress={handleAdd}>
+          <Text style={{ fontSize: 20, fontWeight: "bold", color: "black",  alignItems: "center" }}>choose date</Text>
+        </Pressable>
 
-    </View>
+      </View>
     </View >
   );
 }
@@ -54,5 +70,5 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     gap: 10,
   },
-  button: {width: 200, height: 50, borderWidth: 1, borderColor: "black",backgroundColor:"green", borderRadius: 5, paddingBottom: 10, gap: 10}
+  button: { width: 200, height: 50, borderWidth: 1, borderColor: "gray", backgroundColor: "#23d731", borderRadius: 5, paddingBottom: 10, gap: 10 }
 });
