@@ -70,6 +70,7 @@ export default function Index() {
 
   useEffect(() => {
     const updateCountdown = () => {
+      if (!targetDate || isNaN(targetDate.getTime())) return;
       const now = new Date();
       const diff = targetDate.getTime() - now.getTime();
 
@@ -86,12 +87,12 @@ export default function Index() {
         return;
       }
 
-      let tempDate = new Date(now);
+      let tempDate = new Date(now.getTime());
       let months = 0;
       while (true) {
-        const nextMonth = new Date(tempDate);
+        const nextMonth = new Date(tempDate.getTime());
         nextMonth.setMonth(nextMonth.getMonth() + 1);
-        if (nextMonth <= targetDate) {
+        if (nextMonth.getTime() <= targetDate.getTime()) {
           months++;
           tempDate = nextMonth;
         } else {
@@ -99,7 +100,10 @@ export default function Index() {
         }
       }
 
-      const remainingMsAfterMonths = targetDate.getTime() - tempDate.getTime();
+      const remainingMsAfterMonths = Math.max(
+        0,
+        targetDate.getTime() - tempDate.getTime()
+      );
       const remainingDaysAfterMonths = Math.floor(
         remainingMsAfterMonths / (1000 * 60 * 60 * 24)
       );
@@ -128,6 +132,7 @@ export default function Index() {
   }, [targetDate]);
 
   const updateTargetDate = async (newDate: Date) => {
+    if (!newDate || isNaN(newDate.getTime())) return;
     const normalizedDate = new Date(newDate);
     normalizedDate.setHours(0, 0, 0, 0);
 
@@ -149,7 +154,22 @@ export default function Index() {
   };
 
   const formatOrdinalDate = (d: Date) => {
-    const month = d.toLocaleDateString("en-US", { month: "long" });
+    if (!d || isNaN(d.getTime())) return "Select Date";
+    const MONTHS = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+    const month = MONTHS[d.getMonth()] || "";
     const day = d.getDate();
     const year = d.getFullYear();
 
